@@ -12,8 +12,9 @@ const WEEKDAY_KO_SHORT = ["일", "월", "화", "수", "목", "금", "토"];
  *
  *  - 예식일: 핫핑크 동그라미 + 아래 손글씨 "결혼식"
  *  - 신혼여행: 아쿠아 띠 + 시작일 아래 "신혼여행"
- *  - 오늘: 검은 동그라미 — 한국 시간 기준, 자정이 되면 다음 날로 저절로 옮겨 간다.
- *    이 달(예식이 있는 달)이 아닐 때는 표시하지 않는다. (달력은 그대로)
+ *  - 오늘: 검은 동그라미 + 아래 "오늘" + 그 밑에 작은 실시간 시계 — 한국 시간 기준,
+ *    자정이 되면 다음 날로 저절로 옮겨 간다. 이 달(예식이 있는 달)이 아닐 때는 표시하지 않는다.
+ *    시계는 한 칸보다 조금 넓어서, 일요일 칸은 왼쪽 끝 · 토요일 칸은 오른쪽 끝에 맞춰 달력 밖으로 나가지 않게 한다.
  */
 export function WeddingCalendar() {
   const date = wedding.wedding.date;
@@ -25,9 +26,6 @@ export function WeddingCalendar() {
   const { weddingLabel, honeymoon } = wedding.calendar;
   const ymd = (d: number) => `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const inTrip = (d: number) => Boolean(honeymoon.from) && ymd(d) >= honeymoon.from && ymd(d) <= honeymoon.to;
-
-  // 오늘이 이 달 안에 있을 때만 그 날짜 (예: 12월이 지나면 null → 표시 없음)
-  const todayDay = today && today.startsWith(ymd(1).slice(0, 8)) ? Number(today.slice(8)) : null;
 
   return (
     <>
@@ -63,7 +61,8 @@ export function WeddingCalendar() {
             return (
               <span
                 key={i}
-                className="relative flex h-[52px] flex-col items-center"
+                // 오늘 칸만 시계 한 줄만큼 키가 커진다 (그 주의 줄 전체가 함께 늘어난다)
+                className={`relative flex flex-col items-center ${isToday ? "min-h-[52px] pb-1.5" : "h-[52px]"}`}
                 aria-label={
                   [
                     `${cell.day}일`,
@@ -108,6 +107,17 @@ export function WeddingCalendar() {
                     {label}
                   </span>
                 )}
+                {isToday && (
+                  <span
+                    aria-hidden="true"
+                    // 글자 크기를 바깥 칸에 두어야 줄 높이가 시계 글자에 딱 맞는다 (위에 빈틈이 생기지 않음)
+                    className={`relative mt-[3px] whitespace-nowrap text-[length:calc(10px*var(--fs))] leading-none ${
+                      cell.weekday === 0 ? "self-start" : cell.weekday === 6 ? "self-end" : ""
+                    }`}
+                  >
+                    <LiveClock className="tracking-[-0.02em] text-muted" />
+                  </span>
+                )}
               </span>
             );
           })}
@@ -120,13 +130,6 @@ export function WeddingCalendar() {
             <span aria-hidden="true" className="mr-2 inline-block h-3 w-3 rounded-full bg-wed align-[-1px]" />
             {month}월 {day}일 {weddingLabel} ({wedding.wedding.timeLabel})
           </p>
-          {todayDay !== null && (
-            <p className="text-ink">
-              <span aria-hidden="true" className="mr-2 inline-block h-3 w-3 rounded-full bg-ink align-[-1px]" />
-              오늘 {month}월 {todayDay}일 {WEEKDAY_KO_SHORT[new Date(year, month - 1, todayDay).getDay()]}요일{" "}
-              <LiveClock className="text-[length:calc(13px*var(--fs))] tracking-[-0.01em] text-muted" />
-            </p>
-          )}
           {honeymoon.from && (
             <p className="text-trip-ink">
               <span
