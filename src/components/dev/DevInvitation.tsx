@@ -10,6 +10,7 @@ import { Cheers } from "@/components/Cheers";
 import { Cmd, Prompt } from "@/components/dev/Cmd";
 import { MatrixRain } from "@/components/dev/MatrixRain";
 import { PixelHeart } from "@/components/dev/PixelHeart";
+import { RichText } from "@/components/RichText";
 import { GalleryViewer } from "@/components/GalleryViewer";
 import { GuestSnap } from "@/components/GuestSnap";
 import { useToast } from "@/components/Toast";
@@ -671,7 +672,15 @@ export function DevInvitation() {
                 <div key={tab.key}>
                   <p className="font-bold text-dev-purple">## {tab.label}</p>
                   {tab.body.filter(Boolean).map((line, i) => (
-                    <p key={i}>{line}</p>
+                    <p key={i}>
+                      {/* 마크다운 원문처럼 ** 는 흐리게 남기고 안쪽만 밝게 */}
+                      <RichText
+                        text={line}
+                        keepMarks
+                        markClassName="text-dev-faint"
+                        strongClassName="font-bold text-dev-yellow"
+                      />
+                    </p>
                   ))}
                   {/* 셔틀 시간표 — 시간이 채워진 항목만 */}
                   {(tab.schedule ?? [])

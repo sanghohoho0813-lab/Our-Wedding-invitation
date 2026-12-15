@@ -15,11 +15,12 @@ import "./globals.css";
 /*
  * 한글 폰트는 굵기 하나마다 100 개가 넘는 unicode-range 조각을 @font-face 로 선언해서
  * 굵기를 하나 늘릴 때마다 렌더링을 막는 CSS 가 수십 KB 씩 늘어난다.
- * 실제로 쓰는 굵기(400 · 500)만 싣는다. (300 은 라틴 서체에서만 쓴다)
+ * 실제로 쓰는 굵기(400 · 500 · 700)만 싣는다. (300 은 라틴 서체에서만 쓴다)
+ * 700 은 안내 문구의 **굵게** 표시용 — 한글은 글자 묶음별로 나뉘어 있어 쓰인 글자만 내려받는다.
  */
 const notoSansKr = Noto_Sans_KR({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "700"],
   variable: "--font-noto-sans-kr",
   display: "swap",
   preload: false,

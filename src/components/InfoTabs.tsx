@@ -5,6 +5,7 @@ import { useState } from "react";
 import { DraftMark } from "@/components/DraftMark";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { Reveal } from "@/components/Reveal";
+import { RichText } from "@/components/RichText";
 import { wedding, type InfoTab } from "@/config/wedding";
 
 /**
@@ -74,7 +75,7 @@ export function InfoTabs() {
                   key={i}
                   className="text-[length:calc(14.5px*var(--fs))] leading-[1.9] tracking-[-0.01em] text-[#4a473f]"
                 >
-                  {line}
+                  <RichText text={line} />
                 </p>
               ),
             )}
@@ -84,7 +85,8 @@ export function InfoTabs() {
               group.times.length === 0 ? null : (
                 <div key={group.label} className="mt-7">
                   <p className="text-[length:calc(13px*var(--fs))] tracking-[0.02em] text-accent">{group.label}</p>
-                  <p className="mt-2 text-[length:calc(14px*var(--fs))] leading-[1.9] tracking-[-0.01em] text-[#4a473f]">
+                  {/* 셔틀 시간은 그 자체가 핵심이라 굵게 */}
+                  <p className="mt-2 text-[length:calc(15px*var(--fs))] font-bold leading-[1.9] tracking-[0.01em] text-ink">
                     {group.times.join("  ·  ")}
                   </p>
                 </div>
