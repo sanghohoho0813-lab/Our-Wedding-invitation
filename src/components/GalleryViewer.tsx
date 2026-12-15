@@ -14,6 +14,7 @@ import { createPortal } from "react-dom";
 
 import type { GalleryImage } from "@/config/wedding";
 import { lockScroll } from "@/lib/scroll";
+import { useBackToClose } from "@/lib/useBackToClose";
 
 type Props = {
   images: readonly GalleryImage[];
@@ -98,6 +99,8 @@ export function GalleryViewer({ images, startIndex, onClose }: Props) {
 
   // 보는 동안 뒤쪽 청첩장이 스크롤되지 않게 한다. 닫으면 보던 자리 그대로다.
   useEffect(() => lockScroll(), []);
+  // 휴대폰 뒤로 가기 = 사진만 닫기 (청첩장을 떠나지 않게)
+  useBackToClose(true, onClose);
 
   // 키보드 조작
   useEffect(() => {

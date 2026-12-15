@@ -15,6 +15,7 @@ import { useToast } from "@/components/Toast";
 import { wedding } from "@/config/wedding";
 import { preparePhoto, snapPath, videoExt, videoThumbnail } from "@/lib/media";
 import { lockScroll } from "@/lib/scroll";
+import { useBackToClose } from "@/lib/useBackToClose";
 import { deleteFiles, publicUrl, rpc, selectRows, supabaseReady, uploadFile } from "@/lib/supabase";
 
 type Snap = {
@@ -90,6 +91,8 @@ function SnapViewer({
   bgmOn.current = isPlaying;
 
   useEffect(() => lockScroll(), []);
+  // 휴대폰 뒤로 가기 = 크게 보기만 닫기
+  useBackToClose(true, onClose);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

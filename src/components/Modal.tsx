@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { lockScroll } from "@/lib/scroll";
+import { useBackToClose } from "@/lib/useBackToClose";
 
 type Props = {
   open: boolean;
@@ -20,6 +21,9 @@ export function Modal({ open, onClose, title, children }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setMounted(true), []);
+
+  // 휴대폰 뒤로 가기 = 이 창만 닫기 (청첩장을 떠나지 않게)
+  useBackToClose(open, onClose);
 
   /*
    * onClose 는 부르는 쪽에서 매번 새 함수로 넘어온다.
