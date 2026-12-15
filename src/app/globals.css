@@ -40,9 +40,12 @@
   --font-mono: var(--font-coding), ui-monospace, "SFMono-Regular", Menlo, monospace;
   /* 귀여운 손글씨 — 달력의 결혼식 · 신혼여행 표시 */
   --font-cute: var(--font-gaegu), var(--font-noto-sans-kr), sans-serif;
-  /* 신혼여행(태국) 띠 — 열대 바다 같은 옅은 민트 */
-  --color-trip: #daf1ea;
-  --color-trip-ink: #23705f;
+  /* 달력의 예식일 — 핫핑크 (흰 숫자 · 글씨 모두 대비 4.5:1 이상) */
+  --color-wed: #d92f6f;
+  --color-wed-ink: #d1286a;
+  /* 신혼여행(태국) 띠 — 핫핑크와 어울리는 맑은 아쿠아 */
+  --color-trip: #d3f0f6;
+  --color-trip-ink: #0f7285;
 
   /* 개발자 버전(/dev) — 어두운 터미널 색 */
   --color-dev-bg: #0b0f14;

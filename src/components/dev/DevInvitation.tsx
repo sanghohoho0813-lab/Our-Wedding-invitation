@@ -18,6 +18,7 @@ import { wedding, type Account, type GalleryImage, type InfoTab, type InterviewI
 import { copyText } from "@/lib/clipboard";
 import { buildMonthGrid, getDday, parseWeddingDate } from "@/lib/date";
 import { scrollToTop } from "@/lib/scroll";
+import { useKoreaToday } from "@/lib/useKoreaToday";
 import { kakaoMapHref, naverMapHref, venueLine } from "@/lib/venue";
 
 /** 기본 청첩장의 입장 화면과 같은 열쇠 — 한쪽에서 열었으면 다른 쪽도 열린 것으로 본다. */
@@ -355,6 +356,8 @@ export function DevInvitation() {
 
   const cal = buildMonthGrid(date);
   const hm = wedding.calendar.honeymoon;
+  // 오늘 (한국 시간, 자정에 저절로 넘어감) — 이 달이 아니면 표시 없음
+  const today = useKoreaToday();
   const inTrip = (day: number) => {
     const key = `${y}-${m}-${String(day).padStart(2, "0")}`;
     return Boolean(hm.from) && key >= hm.from && key <= hm.to;
@@ -488,6 +491,10 @@ export function DevInvitation() {
                   <span
                     key={i}
                     className={`w-9 ${
+                      cell.day !== null && today === `${y}-${m}-${String(cell.day).padStart(2, "0")}`
+                        ? "outline outline-1 -outline-offset-1 outline-dev-ink "
+                        : ""
+                    }${
                       cell.isWedding
                         ? "rounded-[3px] bg-dev-pink font-bold text-dev-bg"
                         : cell.day !== null && inTrip(cell.day)
