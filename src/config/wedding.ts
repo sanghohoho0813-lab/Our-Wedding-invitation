@@ -125,6 +125,8 @@ export const wedding = {
     } satisfies IntroLine,
     photo: "/images/wedding/groom.jpg",
     photoAlt: "부케를 든 신랑 김상호",
+    /** 인터뷰 "신랑" 앞 동그란 얼굴 — 위 사진에서 잘라 만든다 (scripts/build-avatars.mjs) */
+    avatar: "/images/wedding/avatar-groom.jpg",
     father: "김영훈",
     mother: "원정연",
     /** 부모님 성함 앞 고인 표기가 필요할 때 사용 (예: "故") */
@@ -152,6 +154,8 @@ export const wedding = {
     } satisfies IntroLine,
     photo: "/images/wedding/bride.jpg",
     photoAlt: "꽃밭에 선 신부 창지윤",
+    /** 인터뷰 "신부" 앞 동그란 얼굴 — 위 사진에서 잘라 만든다 (scripts/build-avatars.mjs) */
+    avatar: "/images/wedding/avatar-bride.jpg",
     father: "창지환",
     mother: "유병연",
     fatherPrefix: "",

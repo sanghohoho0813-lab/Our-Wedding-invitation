@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 import { Modal } from "@/components/Modal";
@@ -9,22 +10,24 @@ import { wedding, type InterviewAnswer } from "@/config/wedding";
 
 /**
  * 답변이 이어지면 누가 한 말인지 놓치기 쉬워서,
- * 신랑은 옅은 파랑, 신부는 옅은 분홍으로 확실히 나눈다. (톤은 globals.css)
- * 왼쪽 굵은 선이 있어 색을 잘 구분하지 못해도 칸이 나뉘어 보인다.
+ * 신랑은 옅은 파랑, 신부는 옅은 분홍 칸에 같은 색 테두리를 네 면 모두 두르고,
+ * 이름 앞에 두 사람의 동그란 얼굴 사진을 붙여 한눈에 알아보게 한다. (톤은 globals.css)
  */
 const WHO = {
   groom: {
     label: "신랑",
-    box: "border-l-[3px] border-tint-groom-line bg-tint-groom",
+    avatar: wedding.groom.avatar,
+    box: "border-[1.5px] border-tint-groom-line bg-tint-groom",
     ink: "text-tint-groom-ink",
   },
   bride: {
     label: "신부",
-    box: "border-l-[3px] border-tint-bride-line bg-tint-bride",
+    avatar: wedding.bride.avatar,
+    box: "border-[1.5px] border-tint-bride-line bg-tint-bride",
     ink: "text-tint-bride-ink",
   },
-  both: { label: "", box: "border border-line bg-white", ink: "" },
-} satisfies Record<InterviewAnswer["who"], { label: string; box: string; ink: string }>;
+  both: { label: "", avatar: "", box: "border border-line bg-white", ink: "" },
+} satisfies Record<InterviewAnswer["who"], { label: string; avatar: string; box: string; ink: string }>;
 
 /** 웨딩 인터뷰 — 버튼을 누르면 질문·답변이 모달로 열린다. */
 export function Interview() {
@@ -65,15 +68,26 @@ export function Interview() {
                   return (
                     <dd key={j} className={`mt-3 rounded-[10px] px-4 py-3.5 ${who.box}`}>
                       {who.label && (
-                        <span
-                          className={`block text-[length:calc(12.5px*var(--fs))] font-medium tracking-[0.02em] ${who.ink}`}
-                        >
-                          {who.label}
+                        <span className="flex items-center gap-2">
+                          {who.avatar && (
+                            <Image
+                              src={who.avatar}
+                              alt=""
+                              width={38}
+                              height={38}
+                              className="h-[38px] w-[38px] shrink-0 rounded-full object-cover ring-2 ring-white"
+                            />
+                          )}
+                          <span
+                            className={`text-[length:calc(13px*var(--fs))] font-medium tracking-[0.02em] ${who.ink}`}
+                          >
+                            {who.label}
+                          </span>
                         </span>
                       )}
                       <span
                         className={`block text-[length:calc(15px*var(--fs))] leading-[1.85] tracking-[-0.015em] text-ink ${
-                          who.label ? "mt-1" : ""
+                          who.label ? "mt-2" : ""
                         }`}
                       >
                         {answer.text}
