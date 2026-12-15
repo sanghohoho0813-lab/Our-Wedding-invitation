@@ -117,7 +117,7 @@ export function WeddingCalendar() {
         <div className="mx-auto mt-5 space-y-1.5 text-center font-cute text-[length:calc(16.5px*var(--fs))] leading-snug">
           <p className="text-wed-ink">
             <span aria-hidden="true" className="mr-2 inline-block h-3 w-3 rounded-full bg-wed align-[-1px]" />
-            {month}월 {day}일 {weddingLabel}
+            {month}월 {day}일 {weddingLabel} ({wedding.wedding.timeLabel})
           </p>
           {todayDay !== null && (
             <p className="text-ink">

@@ -510,7 +510,7 @@ export function DevInvitation() {
               </div>
             </div>
             <p className={`mt-3 ${T.small}`}>
-              <span className="text-dev-pink">■</span> {Number(m)}/{Number(d)} {wedding.calendar.weddingLabel}
+              <span className="text-dev-pink">■</span> {Number(m)}/{Number(d)} {wedding.calendar.weddingLabel} ({w.time})
               {wedding.calendar.honeymoon.from && (
                 <>
                   <br />
