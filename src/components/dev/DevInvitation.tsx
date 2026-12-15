@@ -671,7 +671,18 @@ export function DevInvitation() {
               {tabs.map((tab) => (
                 <div key={tab.key}>
                   <p className="font-bold text-dev-purple">## {tab.label}</p>
-                  {tab.body.filter(Boolean).map((line, i) => (
+                  {tab.body.filter(Boolean).map((line, i) =>
+                    line === "{{figure}}" ? (
+                      tab.figure ? (
+                        // 마크다운 이미지 문법 그대로 — 누르면 사진이 열린다
+                        <p key={i}>
+                          <a href={tab.figure.src} target="_blank" rel="noopener noreferrer" className="text-dev-cyan underline underline-offset-4">
+                            ![{tab.figure.title}]({tab.figure.src.split("/").pop()})
+                          </a>
+                          <span className="text-dev-faint"> {"// "}{tab.figure.caption}</span>
+                        </p>
+                      ) : null
+                    ) : (
                     <p key={i}>
                       {/* 마크다운 원문처럼 ** 는 흐리게 남기고 안쪽만 밝게 */}
                       <RichText
@@ -681,7 +692,8 @@ export function DevInvitation() {
                         strongClassName="font-bold text-dev-yellow"
                       />
                     </p>
-                  ))}
+                    ),
+                  )}
                   {/* 셔틀 시간표 — 시간이 채워진 항목만 */}
                   {(tab.schedule ?? [])
                     .filter((g) => g.times.length > 0)

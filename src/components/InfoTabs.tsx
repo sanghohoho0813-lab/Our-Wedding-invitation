@@ -1,11 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 import { DraftMark } from "@/components/DraftMark";
+import { GalleryViewer } from "@/components/GalleryViewer";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { Reveal } from "@/components/Reveal";
 import { RichText } from "@/components/RichText";
+import { blurBackground } from "@/config/blur";
 import { wedding, type InfoTab } from "@/config/wedding";
 
 /**
@@ -15,6 +18,8 @@ import { wedding, type InfoTab } from "@/config/wedding";
 export function InfoTabs() {
   const { infoTabs } = wedding;
   const [active, setActive] = useState(0);
+  /** 본문 속 작은 사진을 눌렀을 때 크게 보기 */
+  const [viewer, setViewer] = useState<NonNullable<InfoTab["figure"]> | null>(null);
 
   if (!infoTabs.enabled || infoTabs.items.length === 0) return null;
 
@@ -70,6 +75,10 @@ export function InfoTabs() {
             {current.body.map((line, i) =>
               line === "" ? (
                 <div key={i} className="h-4" aria-hidden="true" />
+              ) : line === "{{figure}}" ? (
+                current.figure ? (
+                  <InfoFigure key={i} figure={current.figure} onOpen={() => setViewer(current.figure!)} />
+                ) : null
               ) : (
                 <p
                   key={i}
@@ -101,6 +110,41 @@ export function InfoTabs() {
           </div>
         </div>
       </Reveal>
+      {viewer && (
+        <GalleryViewer images={[{ src: viewer.src, alt: viewer.alt }]} startIndex={0} onClose={() => setViewer(null)} />
+      )}
     </section>
+  );
+}
+
+/**
+ * 본문 사이의 작은 사진 + 설명 — 예: 주차 등록기.
+ * 왼쪽에 조그만 사진(누르면 크게), 오른쪽에 위치 · 순서를 짧게.
+ */
+function InfoFigure({ figure, onOpen }: { figure: NonNullable<InfoTab["figure"]>; onOpen: () => void }) {
+  return (
+    <div className="mx-auto my-3 flex max-w-[320px] items-center gap-3.5 rounded-[12px] bg-paper-soft p-3 text-left">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`${figure.title} 사진 크게 보기`}
+        className="relative w-[78px] shrink-0 overflow-hidden rounded-[8px] ring-1 ring-line"
+        style={{ aspectRatio: "3 / 4.7", ...blurBackground(figure.src) }}
+      >
+        <Image src={figure.src} alt={figure.alt} fill sizes="80px" className="object-cover object-top" />
+      </button>
+      <div className="min-w-0">
+        <p className="text-[length:calc(14px*var(--fs))] font-bold leading-snug text-ink">
+          {figure.title}
+          <span className="ml-1.5 text-[length:calc(12px*var(--fs))] font-normal text-faint">{figure.caption}</span>
+        </p>
+        <ul className="mt-1.5 space-y-0.5 text-[length:calc(12.5px*var(--fs))] leading-[1.6] text-[#4a473f]">
+          {figure.lines.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+        <p className="mt-1 text-[length:calc(11px*var(--fs))] text-faint">사진을 누르면 크게 보여요</p>
+      </div>
+    </div>
   );
 }
