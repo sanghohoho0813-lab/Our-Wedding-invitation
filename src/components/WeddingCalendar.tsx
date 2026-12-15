@@ -1,5 +1,6 @@
 "use client";
 
+import { LiveClock } from "@/components/LiveClock";
 import { wedding } from "@/config/wedding";
 import { buildMonthGrid, getMonth } from "@/lib/date";
 import { useKoreaToday } from "@/lib/useKoreaToday";
@@ -122,7 +123,8 @@ export function WeddingCalendar() {
           {todayDay !== null && (
             <p className="text-ink">
               <span aria-hidden="true" className="mr-2 inline-block h-3 w-3 rounded-full bg-ink align-[-1px]" />
-              오늘 {month}월 {todayDay}일 {WEEKDAY_KO_SHORT[new Date(year, month - 1, todayDay).getDay()]}요일
+              오늘 {month}월 {todayDay}일 {WEEKDAY_KO_SHORT[new Date(year, month - 1, todayDay).getDay()]}요일{" "}
+              <LiveClock className="text-[length:calc(13px*var(--fs))] tracking-[-0.01em] text-muted" />
             </p>
           )}
           {honeymoon.from && (
