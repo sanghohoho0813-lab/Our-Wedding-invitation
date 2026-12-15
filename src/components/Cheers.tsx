@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Modal } from "@/components/Modal";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { useToast } from "@/components/Toast";
 import { wedding } from "@/config/wedding";
+import { bringIntoView, useShortcut } from "@/lib/shortcuts";
 import { rpc, selectRows, supabaseReady } from "@/lib/supabase";
 
 const FIELD =
@@ -144,6 +145,15 @@ export function Cheers({ variant = "default" }: { variant?: "default" | "dev" })
   const { showToast } = useToast();
 
   const [open, setOpen] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // 바로가기 창의 "축하 메시지 남기기" — 이 섹션으로 와서 쓰기 창을 연다.
+  useShortcut("open-cheers", () => {
+    if (dev) return;
+    bringIntoView(sectionRef.current);
+    setDone(false);
+    setOpen(true);
+  });
   const [done, setDone] = useState(false);
   const [side, setSide] = useState<Side | null>(null);
   const [name, setName] = useState("");
@@ -231,6 +241,7 @@ export function Cheers({ variant = "default" }: { variant?: "default" | "dev" })
 
   return (
     <section
+      ref={sectionRef}
       className={dev ? "" : "edge pb-24"}
       aria-labelledby={dev ? undefined : "cheers-heading"}
       aria-label={dev ? cheers.heading : undefined}

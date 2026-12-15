@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { DraftMark } from "@/components/DraftMark";
 import { GalleryViewer } from "@/components/GalleryViewer";
@@ -10,6 +10,7 @@ import { Reveal } from "@/components/Reveal";
 import { RichText } from "@/components/RichText";
 import { blurBackground } from "@/config/blur";
 import { wedding, type InfoTab } from "@/config/wedding";
+import { bringIntoView, useShortcut } from "@/lib/shortcuts";
 
 /**
  * 예식 안내 사항.
@@ -20,6 +21,14 @@ export function InfoTabs() {
   const [active, setActive] = useState(0);
   /** 본문 속 작은 사진을 눌렀을 때 크게 보기 */
   const [viewer, setViewer] = useState<NonNullable<InfoTab["figure"]> | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // 바로가기 창의 "주차 · 식사 안내" — 주차 탭을 펼친 채로 이 섹션을 보여준다.
+  useShortcut("show-parking", () => {
+    const i = infoTabs.items.findIndex((t) => t.key === "parking");
+    setActive(i < 0 ? 0 : i);
+    bringIntoView(sectionRef.current);
+  });
 
   if (!infoTabs.enabled || infoTabs.items.length === 0) return null;
 
@@ -27,7 +36,7 @@ export function InfoTabs() {
   const single = infoTabs.items.length === 1;
 
   return (
-    <section className="pb-24" aria-label="예식 안내 사항">
+    <section ref={sectionRef} className="scroll-mt-4 pb-24" aria-label="예식 안내 사항">
       {single ? (
         <Reveal className="edge text-center">
           <h2 className="section-title">{current.label}</h2>

@@ -152,7 +152,12 @@ function ProfileBox() {
 }
 
 /** 혼주 연락처 — 평소에는 접어두고 버튼을 눌렀을 때만 보여준다. */
-function HostContacts() {
+/*
+ * 혼주 연락처 — 신랑 · 신부 소개 아래와 "마음 전하실 곳" 아래 두 군데에서 같은 내용으로 쓴다.
+ * 전화 아이콘은 번호가 미리 입력된 전화 화면을(바로 걸리지 않음 — 거기서 통화 · 연락처 저장을 고른다),
+ * 문자 아이콘은 그 번호로 문자 쓰기 화면을 연다.
+ */
+export function HostContacts() {
   const [open, setOpen] = useState(false);
   const people = [...wedding.contacts.groom, ...wedding.contacts.bride];
   if (people.length === 0) return null;

@@ -2,14 +2,16 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
+import { HostContacts } from "@/components/Couple";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { useToast } from "@/components/Toast";
 import { wedding, type Account } from "@/config/wedding";
 import { copyText } from "@/lib/clipboard";
 import { isPlaceholderAccount, PLACEHOLDER_LABEL } from "@/lib/placeholder";
+import { bringIntoView, useShortcut } from "@/lib/shortcuts";
 
 function AccountRow({ account }: { account: Account }) {
   const { showToast } = useToast();
@@ -97,9 +99,13 @@ function AccountGroup({ title, accounts }: { title: string; accounts: readonly A
 
 export function Accounts() {
   const { heading, body, groom, bride } = wedding.accounts;
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // 바로가기 창의 "마음 전하실 곳"
+  useShortcut("show-accounts", () => bringIntoView(sectionRef.current));
 
   return (
-    <section className="edge band pb-24" aria-labelledby="accounts-heading">
+    <section ref={sectionRef} className="edge band pb-24" aria-labelledby="accounts-heading">
       <SectionHeading id="accounts-heading" icon="gift" title={heading} body={body} />
 
       <Reveal delay={0.06}>
@@ -107,6 +113,11 @@ export function Accounts() {
           <AccountGroup title="신랑측" accounts={groom} />
           <AccountGroup title="신부측" accounts={bride} />
         </div>
+      </Reveal>
+
+      {/* 위 신랑 · 신부 소개에 있는 것과 같은 "혼주에게 연락하기" */}
+      <Reveal delay={0.08}>
+        <HostContacts />
       </Reveal>
     </section>
   );

@@ -5,9 +5,11 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { useAudio } from "@/components/AudioProvider";
+import { ShortcutSheet } from "@/components/ShortcutSheet";
 import { wedding } from "@/config/wedding";
 import { formatDotted, weekdayKo } from "@/lib/date";
 import { lockScroll, scrollToTop } from "@/lib/scroll";
+import { koreaToday } from "@/lib/useKoreaToday";
 import { venueLine } from "@/lib/venue";
 
 /**
@@ -32,6 +34,8 @@ export function EntryGate() {
   const reduceMotion = useReducedMotion();
 
   const [open, setOpen] = useState(true);
+  /** 바로가기 창 (예식 직전부터) */
+  const [sheet, setSheet] = useState(false);
   /** 이미 입장한 세션이면 애니메이션 없이 곧바로 걷어낸다 */
   const [instant, setInstant] = useState(false);
 
@@ -65,11 +69,18 @@ export function EntryGate() {
     } catch {
       // 저장 실패는 무시한다.
     }
+    // 예식이 가까워지면(한국 시간 shortcuts.from 부터) 입장 화면이 걷히는 대로 바로가기 창을 띄운다.
+    const { shortcuts } = wedding;
+    if (shortcuts.enabled && koreaToday() >= shortcuts.from) {
+      window.setTimeout(() => setSheet(true), reduceMotion ? 50 : 850);
+    }
   };
 
   const date = wedding.wedding.date;
 
   return (
+    <>
+    <ShortcutSheet open={sheet} onClose={() => setSheet(false)} />
     <AnimatePresence>
       {open && (
         <motion.div
@@ -152,5 +163,6 @@ export function EntryGate() {
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   );
 }

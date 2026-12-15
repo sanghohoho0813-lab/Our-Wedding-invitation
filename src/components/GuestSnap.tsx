@@ -13,8 +13,9 @@ import { Reveal } from "@/components/Reveal";
 import { SectionIcon } from "@/components/SectionIcons";
 import { useToast } from "@/components/Toast";
 import { wedding } from "@/config/wedding";
-import { preparePhoto, snapPath, videoExt, videoThumbnail } from "@/lib/media";
+import { preparePhoto, snapPath } from "@/lib/media";
 import { lockScroll } from "@/lib/scroll";
+import { bringIntoView, useShortcut } from "@/lib/shortcuts";
 import { useBackToClose } from "@/lib/useBackToClose";
 import { deleteFiles, publicUrl, rpc, selectRows, supabaseReady, uploadFile } from "@/lib/supabase";
 
@@ -257,6 +258,14 @@ export function GuestSnap({ variant = "default" }: { variant?: "default" | "dev"
   const [viewIndex, setViewIndex] = useState<number | null>(null);
   /** 올리기 전에 지우기용 비밀번호를 정하는 창 */
   const [askOpen, setAskOpen] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // 바로가기 창의 "사진 올리기" — 이 섹션으로 와서 올리기 창을 연다.
+  useShortcut("open-snap-upload", () => {
+    if (dev) return;
+    bringIntoView(sectionRef.current);
+    if (ready) setAskOpen(true);
+  });
   const [password, setPassword] = useState("");
 
   useEffect(() => {
@@ -289,7 +298,7 @@ export function GuestSnap({ variant = "default" }: { variant?: "default" | "dev"
   const visible = showAll ? snaps : snaps.slice(0, guestSnap.pageSize);
   const uploading = progress !== null;
 
-  /** 비밀번호를 정한 뒤 사진 · 영상 고르기를 연다. (이 탭이 사용자 동작이라 파일 창이 열린다) */
+  /** 비밀번호를 정한 뒤 사진 고르기를 연다. (이 탭이 사용자 동작이라 파일 창이 열린다) */
   const pickFiles = () => {
     if (password.length < 4) return showToast("비밀번호를 4자 이상 정해 주세요.");
     try {
@@ -319,26 +328,13 @@ export function GuestSnap({ variant = "default" }: { variant?: "default" | "dev"
       const onProgress = (ratio: number) => setProgress({ index: i + 1, total: list.length, ratio });
 
       try {
-        if (file.type.startsWith("video/") || /\.(mov|mp4|m4v|webm|3gp)$/i.test(file.name)) {
-          if (file.size > guestSnap.maxVideoMb * 1024 * 1024) {
-            skipped += 1;
-            showToast(`영상은 ${guestSnap.maxVideoMb}MB 까지 올릴 수 있어요.`);
-            continue;
-          }
-          const thumb = await videoThumbnail(file);
-          const size = file.size + (thumb?.size ?? 0);
-          if (used + size > limit) throw new StorageFull();
-
-          const path = snapPath(videoExt(file));
-          await uploadFile(path, new Blob([file], { type: file.type || "video/mp4" }), onProgress);
-          let thumbPath: string | null = null;
-          if (thumb) {
-            thumbPath = snapPath("jpg", "-thumb");
-            await uploadFile(thumbPath, thumb).catch(() => (thumbPath = null));
-          }
-          await addSnap("video", path, thumbPath, size);
-          used += size;
-        } else {
+        // 사진만 받는다 — 영상은 용량이 커서 올리지 않는다. (고르는 창도 사진만 보이게 해 두었다)
+        if (!file.type.startsWith("image/") && !/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(file.name)) {
+          skipped += 1;
+          showToast("사진만 올릴 수 있어요.");
+          continue;
+        }
+        {
           const photo = await preparePhoto(file);
           if (!photo) {
             skipped += 1;
@@ -370,7 +366,7 @@ export function GuestSnap({ variant = "default" }: { variant?: "default" | "dev"
     if (inputRef.current) inputRef.current.value = "";
     await reload();
 
-    if (full) showToast("사진 · 영상을 담을 공간이 가득 찼어요. 고맙습니다!");
+    if (full) showToast("사진을 담을 공간이 가득 찼어요. 고맙습니다!");
     else if (ok > 0 && skipped === 0) showToast(`${ok}개를 올렸어요. 고맙습니다!`);
     else if (ok > 0) showToast(`${ok}개를 올렸고 ${skipped}개는 올리지 못했어요.`);
     else showToast("올리지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -398,7 +394,7 @@ export function GuestSnap({ variant = "default" }: { variant?: "default" | "dev"
               <input
                 ref={inputRef}
                 type="file"
-                accept="image/*,video/*"
+                accept="image/*"
                 multiple
                 className="hidden"
                 onChange={(e) => void handleFiles(e.target.files)}
@@ -453,6 +449,7 @@ export function GuestSnap({ variant = "default" }: { variant?: "default" | "dev"
 
   return (
     <section
+      ref={sectionRef}
       className={dev ? "" : "edge band pb-24"}
       aria-labelledby={dev ? undefined : "guestsnap-heading"}
       aria-label={dev ? guestSnap.heading : undefined}
@@ -611,7 +608,7 @@ export function GuestSnap({ variant = "default" }: { variant?: "default" | "dev"
             />
           </div>
           <button type="submit" className="btn-solid w-full">
-            사진 · 영상 고르기
+            사진 고르기
           </button>
         </form>
       </Modal>
