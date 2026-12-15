@@ -408,18 +408,26 @@ export const wedding = {
       ] satisfies GalleryImage[],
     },
     /**
-     * 사진 묶음 아래에 놓이는 짧은 영상. 소리가 없는 영상만 넣어주세요.
+     * 사진 묶음 아래에 차례로 놓이는 짧은 영상들. 소리가 없는 영상만 넣어주세요.
      * 저절로 재생되고 끝없이 반복되며, 배경음악은 그대로 이어집니다.
-     * 빼려면 src 를 "" 로 두면 됩니다.
+     * 빼려면 그 항목을 지우면 됩니다. (webm 은 H.264 를 못 읽는 브라우저용 예비 파일)
      */
-    video: {
-      src: "/video/moment.mp4",
-      /** H.264 를 못 읽는 브라우저용 예비 파일 */
-      webm: "/video/moment.webm",
-      poster: "/video/moment-poster.jpg",
-      alt: "포토부스에서 머리띠를 쓰고 장난치는 두 사람",
-      ratio: "3 / 2",
-    },
+    videos: [
+      {
+        src: "/video/moment.mp4",
+        webm: "/video/moment.webm",
+        poster: "/video/moment-poster.jpg",
+        alt: "포토부스에서 머리띠를 쓰고 장난치는 두 사람",
+        ratio: "3 / 2",
+      },
+      {
+        src: "/video/booth-live.mp4",
+        webm: "/video/booth-live.webm",
+        poster: "/video/booth-live-poster.jpg",
+        alt: "포토그레이 네 컷 프레임 속에서 움직이는 두 사람",
+        ratio: "3 / 2",
+      },
+    ],
     items: [
       {
         date: "2022. 08",

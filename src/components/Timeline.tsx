@@ -137,7 +137,7 @@ export function Timeline() {
   const before = items.slice(0, splitAt);
   const after = items.slice(splitAt);
   const showPhotos = photos.length > 0 && splitAt < items.length + 1;
-  const video = timeline.video;
+  const videos = timeline.videos;
 
   return (
     <section className="edge band pb-24" aria-labelledby="timeline-heading">
@@ -154,11 +154,11 @@ export function Timeline() {
           )}
           <PhotoGridBody images={photos} className="mt-6" />
           <BoothStrip heading={timeline.booth.heading} images={timeline.booth.images} className="mt-12" />
-          {video.src && (
-            <Reveal className="mt-8">
+          {videos.map((video, i) => (
+            <Reveal key={video.src} className={i === 0 ? "mt-8" : "mt-3"}>
               <LoopVideo src={video.src} webm={video.webm} poster={video.poster} alt={video.alt} ratio={video.ratio} />
             </Reveal>
-          )}
+          ))}
         </div>
       )}
 
