@@ -644,7 +644,9 @@ export function DevInvitation() {
                   {group.lines.map((line, i) => (
                     <p key={i} className="flex gap-2 pl-3">
                       <span className="text-dev-faint">-</span>
-                      <span className="min-w-0">{line}</span>
+                      <span className="min-w-0">
+                        <RichText text={line} keepMarks markClassName="text-dev-faint" strongClassName="font-bold text-dev-yellow" />
+                      </span>
                     </p>
                   ))}
                 </div>

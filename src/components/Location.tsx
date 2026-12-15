@@ -5,6 +5,7 @@ import { Bus, Car, Hand, MapPin, TrainFront } from "lucide-react";
 import { useState } from "react";
 
 import { Reveal } from "@/components/Reveal";
+import { RichText } from "@/components/RichText";
 import { SectionHeading } from "@/components/SectionHeading";
 import { useToast } from "@/components/Toast";
 import { wedding } from "@/config/wedding";
@@ -164,7 +165,7 @@ export function Location() {
                       key={i}
                       className="text-[length:calc(14px*var(--fs))] leading-[1.85] tracking-[-0.01em] text-[#4a473f]"
                     >
-                      {line}
+                      <RichText text={line} />
                     </p>
                   ))}
                 </dd>
