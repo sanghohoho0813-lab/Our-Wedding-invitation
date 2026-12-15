@@ -38,6 +38,11 @@
   --font-latin: var(--font-cormorant), Georgia, serif;
   --font-script: var(--font-script), var(--font-cormorant), cursive;
   --font-mono: var(--font-coding), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* 귀여운 손글씨 — 달력의 결혼식 · 신혼여행 표시 */
+  --font-cute: var(--font-gaegu), var(--font-noto-sans-kr), sans-serif;
+  /* 신혼여행(태국) 띠 — 열대 바다 같은 옅은 민트 */
+  --color-trip: #daf1ea;
+  --color-trip-ink: #23705f;
 
   /* 개발자 버전(/dev) — 어두운 터미널 색 */
   --color-dev-bg: #0b0f14;

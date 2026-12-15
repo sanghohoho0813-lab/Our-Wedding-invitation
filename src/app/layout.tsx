@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Noto_Sans_KR, Noto_Serif_KR, Parisienne } from "next/font/google";
+import { Cormorant_Garamond, Gaegu, Noto_Sans_KR, Noto_Serif_KR, Parisienne } from "next/font/google";
 
 import { AudioProvider } from "@/components/AudioProvider";
 import { ToastProvider } from "@/components/Toast";
@@ -39,6 +39,15 @@ const script = Parisienne({
   weight: ["400"],
   variable: "--font-script",
   display: "swap",
+});
+
+/** 달력의 "결혼식" · "신혼여행" 처럼 귀여운 손글씨가 필요한 곳에만 */
+const cute = Gaegu({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-gaegu",
+  display: "swap",
+  preload: false,
 });
 
 const cormorant = Cormorant_Garamond({
@@ -131,7 +140,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="ko"
       // 글자 크기 스크립트가 React 보다 먼저 data-fs 를 붙이므로 그 차이는 경고하지 않는다.
       suppressHydrationWarning
-      className={`${notoSansKr.variable} ${notoSerifKr.variable} ${cormorant.variable} ${script.variable}`}>
+      className={`${notoSansKr.variable} ${notoSerifKr.variable} ${cormorant.variable} ${script.variable} ${cute.variable}`}>
       <head>
         <StructuredData />
         {/* 저장해 둔 글자 크기를 첫 화면이 그려지기 전에 적용한다 */}

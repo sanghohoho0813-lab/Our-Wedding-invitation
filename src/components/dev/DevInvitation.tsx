@@ -354,6 +354,11 @@ export function DevInvitation() {
   ];
 
   const cal = buildMonthGrid(date);
+  const hm = wedding.calendar.honeymoon;
+  const inTrip = (day: number) => {
+    const key = `${y}-${m}-${String(day).padStart(2, "0")}`;
+    return Boolean(hm.from) && key >= hm.from && key <= hm.to;
+  };
   const qa: readonly InterviewItem[] = wedding.interview.qa;
   const tabs: readonly InfoTab[] = wedding.infoTabs.items;
   const accounts: { side: string; list: readonly Account[] }[] = [
@@ -485,9 +490,11 @@ export function DevInvitation() {
                     className={`w-9 ${
                       cell.isWedding
                         ? "rounded-[3px] bg-dev-pink font-bold text-dev-bg"
-                        : cell.weekday === 0
-                          ? "text-dev-pink/80"
-                          : ""
+                        : cell.day !== null && inTrip(cell.day)
+                          ? "bg-dev-cyan/15 text-dev-cyan"
+                          : cell.weekday === 0
+                            ? "text-dev-pink/80"
+                            : ""
                     }`}
                   >
                     {cell.day ?? ""}
@@ -495,6 +502,17 @@ export function DevInvitation() {
                 ))}
               </div>
             </div>
+            <p className={`mt-3 ${T.small}`}>
+              <span className="text-dev-pink">■</span> {Number(m)}/{Number(d)} {wedding.calendar.weddingLabel}
+              {wedding.calendar.honeymoon.from && (
+                <>
+                  <br />
+                  <span className="text-dev-cyan">■</span>{" "}
+                  {wedding.calendar.honeymoon.from.slice(5).replace("-", "/")}–
+                  {wedding.calendar.honeymoon.to.slice(5).replace("-", "/")} ✈ honeymoon → {wedding.calendar.honeymoon.place}
+                </>
+              )}
+            </p>
             <a
               href="/api/calendar"
               className={`tap mt-3 inline-flex px-1 ${T.base} text-dev-cyan underline underline-offset-4`}
