@@ -8,7 +8,8 @@ import { useAudio } from "@/components/AudioProvider";
 import { ShortcutSheet } from "@/components/ShortcutSheet";
 import { wedding } from "@/config/wedding";
 import { formatDotted, weekdayKo } from "@/lib/date";
-import { lockScroll, scrollToTop } from "@/lib/scroll";
+import { getScrollRoot, lockScroll, scrollToTop } from "@/lib/scroll";
+import { useShortcutReturn } from "@/lib/shortcuts";
 import { koreaToday } from "@/lib/useKoreaToday";
 import { venueLine } from "@/lib/venue";
 
@@ -44,11 +45,20 @@ export function EntryGate() {
       if (window.sessionStorage.getItem(ENTERED_KEY) === "1") {
         setInstant(true);
         setOpen(false);
+        // 바로가기 창을 띄운 채 네이버 지도로 갔다가 뒤로 돌아오면서 페이지가 새로 열린 경우
+        // (카카오톡 안 브라우저 등) — 그 창을 다시 띄워 "보던 화면" 으로 돌려놓는다.
+        if (window.history.state?.shortcutSheet) setSheet(true);
       }
     } catch {
       // 프라이빗 모드 등에서 저장소를 못 쓰면 그냥 입장 화면을 보여준다.
     }
   }, []);
+
+  // 바로가기 버튼으로 간 뒤 뒤로 가기 → 청첩장을 떠나지 않고, 누르기 전 그 자리에서 바로가기 창을 다시 띄운다.
+  useShortcutReturn((scroll) => {
+    getScrollRoot()?.scrollTo({ top: scroll, behavior: "instant" });
+    setSheet(true);
+  });
 
   // 입장 전에는 뒤쪽이 스크롤되지 않게 막는다.
   useEffect(() => {

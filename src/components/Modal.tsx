@@ -13,17 +13,19 @@ type Props = {
   onClose: () => void;
   title: string;
   children: ReactNode;
+  /** 이 창의 뒤로 가기 기록 칸에 함께 적어 둘 표시 (바로가기 창이 새로고침 뒤 다시 열리게) */
+  historyState?: Record<string, unknown>;
 };
 
 /** 화면 아래에서 올라오는 시트형 모달. ESC / 배경 탭으로 닫힌다. */
-export function Modal({ open, onClose, title, children }: Props) {
+export function Modal({ open, onClose, title, children, historyState }: Props) {
   const [mounted, setMounted] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setMounted(true), []);
 
   // 휴대폰 뒤로 가기 = 이 창만 닫기 (청첩장을 떠나지 않게)
-  useBackToClose(open, onClose);
+  useBackToClose(open, onClose, historyState);
 
   /*
    * onClose 는 부르는 쪽에서 매번 새 함수로 넘어온다.
