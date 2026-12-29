@@ -727,6 +727,39 @@ export function DevInvitation() {
           </Cmd>
         </Section>
 
+        {/* 그날의 사진 — 예식 스냅 원본 (구글 드라이브) */}
+        {wedding.snapAlbum.enabled && (
+          <Section>
+            <Cmd command="open ./wedding-snaps">
+              <div className={T.base}>
+                {wedding.snapAlbum.body.map((line, i) =>
+                  line === "" ? (
+                    <div key={i} className="h-3" aria-hidden="true" />
+                  ) : (
+                    <p key={i}>
+                      <RichText text={line} keepMarks markClassName="text-dev-faint" strongClassName="font-bold text-dev-yellow" />
+                    </p>
+                  ),
+                )}
+              </div>
+              <div className={`mt-4 ${T.small}`}>
+                {wedding.snapAlbum.url ? (
+                  <a
+                    href={wedding.snapAlbum.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block rounded-[4px] border border-dev-line px-3 py-2.5 text-dev-green"
+                  >
+                    [ {wedding.snapAlbum.buttonLabel} ]  <span className="text-dev-faint"># Google Drive</span>
+                  </a>
+                ) : (
+                  <p className="text-dev-yellow"># {wedding.snapAlbum.pendingLabel}</p>
+                )}
+              </div>
+            </Cmd>
+          </Section>
+        )}
+
         {/* 하객 사진 · 영상 — 기본 청첩장과 같은 데이터 */}
         <Section>
           <Cmd command="ls ./guest-snaps">

@@ -6,9 +6,9 @@ import { getScrollRoot } from "@/lib/scroll";
 
 /**
  * 바로가기 신호 — 바로가기 창의 버튼이 청첩장 안의 각 섹션을 열게 한다.
- * (축하 메시지 쓰기 창 · 사진 올리기 창 · 주차 안내 탭 · 마음 전하실 곳)
+ * (축하 메시지 쓰기 창 · 사진 올리기 창 · 주차 안내 탭 · 마음 전하실 곳 · 그날의 사진)
  */
-export type ShortcutName = "open-cheers" | "open-snap-upload" | "show-parking" | "show-accounts";
+export type ShortcutName = "open-cheers" | "open-snap-upload" | "show-parking" | "show-accounts" | "show-photos";
 
 const EVENT = "wedding:shortcut";
 

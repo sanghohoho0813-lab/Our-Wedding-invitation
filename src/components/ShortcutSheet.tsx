@@ -1,12 +1,13 @@
 "use client";
 
-import { Camera, Gift, MapPin, MessageCircleHeart, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { Camera, Gift, Images, MapPin, MessageCircleHeart, UtensilsCrossed, type LucideIcon } from "lucide-react";
 
 import { Modal } from "@/components/Modal";
 import { wedding } from "@/config/wedding";
 import { getDday, weekdayKo } from "@/lib/date";
 import { emitShortcut, markShortcutReturn, type ShortcutName } from "@/lib/shortcuts";
 import { chainNextOverlay } from "@/lib/useBackToClose";
+import { koreaToday } from "@/lib/useKoreaToday";
 import { naverMapHref, venueLine } from "@/lib/venue";
 
 /** 네이버 지도 버튼 색 — 보자마자 네이버인 줄 알게 */
@@ -25,12 +26,15 @@ const SHEET_HISTORY = { shortcutSheet: true };
 
 /**
  * 바로가기 창 — 예식이 가까워지면(config shortcuts.from 부터) "청첩장 열기" 직후에 뜬다.
- * 하객이 가장 많이 찾는 것들을 한 번에: 네이버 지도 · 주차와 식사 · 마음 전하실 곳 · 축하 메시지 · 사진 올리기.
+ * 예식 전 · 당일: 하객이 가장 많이 찾는 것들을 한 번에 — 네이버 지도 · 주차와 식사 · 마음 전하실 곳 · 축하 메시지 · 사진 올리기.
+ * 예식 다음 날부터(한국 시간): "사진 보러 가기" 하나 — 그날의 사진(드라이브 원본) · 하객이 올린 사진으로 간다.
  */
 export function ShortcutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const date = wedding.wedding.date;
   const [, month, day] = date.split("-").map(Number);
   const dday = getDday(date);
+  // 이 창은 화면에서만 열리므로(서버 HTML 에 없음) 오늘 날짜를 바로 읽어도 된다.
+  const afterWedding = koreaToday() > date;
   const headline =
     dday.status === "before"
       ? `결혼식까지 D-${dday.days}`
@@ -62,6 +66,17 @@ export function ShortcutSheet({ open, onClose }: { open: boolean; onClose: () =>
         </p>
       </div>
 
+      {afterWedding ? (
+        <button
+          type="button"
+          onClick={() => go("show-photos")}
+          className="mt-6 flex min-h-[96px] w-full flex-col items-center justify-center gap-1.5 rounded-[12px] bg-accent-soft px-3 py-4 text-center text-white active:bg-accent"
+        >
+          <Images size={24} strokeWidth={1.7} aria-hidden="true" />
+          <span className="text-[length:calc(16px*var(--fs))] font-bold leading-tight">사진 보러 가기</span>
+          <span className="text-[length:calc(12px*var(--fs))] leading-tight text-white/90">예식 스냅 원본 · 하객분들이 올린 사진</span>
+        </button>
+      ) : (
       <div className="mt-6 grid grid-cols-2 gap-2.5">
         {/* 네이버 지도 — 바깥 앱으로 나가므로 이 창은 그대로 둔다.
             돌아왔을 때 페이지가 새로 열려도 이 창이 다시 뜬다 (EntryGate · SHEET_HISTORY) */}
@@ -90,6 +105,7 @@ export function ShortcutSheet({ open, onClose }: { open: boolean; onClose: () =>
           </button>
         ))}
       </div>
+      )}
 
       <button
         type="button"
