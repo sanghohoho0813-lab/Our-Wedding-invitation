@@ -135,6 +135,18 @@ npm run lint       # ESLint
 
 ## 4. 사진
 
+### 그날의 사진 — 맨 위 사진첩 (예식이 끝난 뒤)
+
+구글 드라이브 폴더를 "링크가 있는 모든 사용자 · 뷰어" 로 공유한 뒤:
+
+```bash
+node scripts/build-album.mjs "https://drive.google.com/drive/folders/…"
+```
+
+사진이 `public/images/album` 과 `src/config/album.json` 에 만들어집니다. 커밋해서 배포하면 끝이고,
+드라이브에 사진을 더하거나 뺐을 때도 같은 명령을 다시 실행하면 그대로 맞춰집니다.
+"원본 저장" 은 드라이브의 원본 파일을 내려받으므로 폴더 공유를 끄면 안 됩니다.
+
 ### 일상 사진
 
 연애 중 휴대폰으로 찍은 사진은 `public/images/daily/` 에 있고,

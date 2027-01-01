@@ -8,6 +8,9 @@
  */
 export const SCROLL_ROOT_ID = "page-scroll";
 
+/** 맨 위 사진첩 · 하객 사진 다음, 청첩장 본문이 시작되는 자리 (app/page.tsx) */
+export const INVITATION_ID = "invitation";
+
 export function getScrollRoot(): HTMLElement | null {
   if (typeof document === "undefined") return null;
   return document.getElementById(SCROLL_ROOT_ID);

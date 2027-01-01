@@ -1,82 +1,153 @@
 "use client";
 
-import { Images } from "lucide-react";
-import { useRef } from "react";
+import { ChevronDown, FolderDown } from "lucide-react";
+import { useMemo, useState } from "react";
 
-import { Reveal } from "@/components/Reveal";
+import { GalleryViewer } from "@/components/GalleryViewer";
 import { RichText } from "@/components/RichText";
 import { SectionIcon } from "@/components/SectionIcons";
-import { wedding } from "@/config/wedding";
-import { bringIntoView, useShortcut } from "@/lib/shortcuts";
+import albumData from "@/config/album.json";
+import { wedding, type GalleryImage } from "@/config/wedding";
+import { INVITATION_ID } from "@/lib/scroll";
+import { bringIntoView } from "@/lib/shortcuts";
+
+type AlbumPhoto = { id: string; name: string; w: number; h: number; color: string };
+const photos: readonly AlbumPhoto[] = albumData;
+
+const toInvitation = () => bringIntoView(document.getElementById(INVITATION_ID));
 
 /**
- * 그날의 사진 — 예식 날 아이폰 스냅으로 담은 사진을 구글 드라이브 폴더로 나눈다.
- * 드라이브에 올린 파일은 그대로 보관되므로 하객은 원본 그대로 내려받을 수 있다.
- * 링크(config snapAlbum.url)가 비어 있는 동안에는 "정리하고 있어요" 안내만 보인다.
- * 바로 아래는 하객이 올린 사진(GuestSnap) — 같은 색 띠로 이어진다.
+ * 그날의 사진 — 예식이 끝난 뒤 청첩장 맨 위에 놓이는 사진첩.
+ *
+ * 사진은 scripts/build-album.mjs 가 구글 드라이브 폴더에서 가져와 만든다. (config/album.json)
+ * 비율을 자르지 않고 두 줄로 쌓는다 — 단체 사진의 가장자리 얼굴이 잘리지 않게.
+ * 크기를 미리 알고 있어 사진이 늦게 떠도 화면이 밀리지 않고, 보이는 곳의 사진만 내려받는다.
  */
 export function SnapAlbum() {
   const { snapAlbum } = wedding;
-  const sectionRef = useRef<HTMLElement>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-  // 바로가기 창의 "사진 보러 가기"
-  useShortcut("show-photos", () => bringIntoView(sectionRef.current));
+  const images = useMemo<GalleryImage[]>(
+    () =>
+      photos.map((p, i) => ({
+        src: `/images/album/${p.name}-l.webp`,
+        alt: `예식 사진 ${i + 1}`,
+        width: p.w,
+        height: p.h,
+        original: true,
+        downloadUrl: `https://drive.google.com/uc?export=download&id=${p.id}`,
+      })),
+    [],
+  );
+
+  // 더 짧은 줄에 다음 사진을 놓는다.
+  const columns = useMemo(() => {
+    const cols = [
+      { height: 0, items: [] as number[] },
+      { height: 0, items: [] as number[] },
+    ];
+    photos.forEach((p, i) => {
+      const col = cols[0].height <= cols[1].height ? cols[0] : cols[1];
+      col.items.push(i);
+      col.height += p.h / p.w;
+    });
+    return cols;
+  }, []);
 
   if (!snapAlbum.enabled) return null;
 
+  const empty = photos.length === 0;
+
   return (
-    <section ref={sectionRef} className="edge band scroll-mt-4" aria-labelledby="snapalbum-heading">
-      <Reveal className="text-center">
+    <section
+      className="pb-20 pt-[calc(env(safe-area-inset-top)+64px)]"
+      aria-labelledby="snapalbum-heading"
+    >
+      <div className="edge text-center">
         <SectionIcon name="gallery" />
         <h2 id="snapalbum-heading" className="section-title">
           {snapAlbum.heading}
         </h2>
-        <p className="mt-4 text-[length:calc(14.5px*var(--fs))] leading-relaxed tracking-[-0.01em] text-muted">
-          {snapAlbum.subheading}
-        </p>
-      </Reveal>
-
-      <Reveal delay={0.08}>
-        <div className="card mt-8 px-6 py-8 text-center">
-          {snapAlbum.body.map((line, i) =>
-            line === "" ? (
-              <div key={i} className="h-4" aria-hidden="true" />
-            ) : (
-              <p key={i} className="text-[length:calc(14px*var(--fs))] leading-[1.85] tracking-[-0.01em] text-[#4a473f]">
-                <RichText text={line} />
-              </p>
-            ),
-          )}
-
-          {snapAlbum.url ? (
-            <>
-              <a
-                href={snapAlbum.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-solid glow-hint mt-7 w-full gap-2 active:btn-solid-active"
-              >
-                <Images size={18} strokeWidth={1.8} aria-hidden="true" />
-                {snapAlbum.buttonLabel}
-              </a>
-              <p className="mt-3 text-[length:calc(12.5px*var(--fs))] tracking-[-0.01em] text-faint">{snapAlbum.note}</p>
-            </>
-          ) : (
-            <>
-              {/* 링크가 오기 전 — 눌리는 버튼처럼 보이지 않게 */}
-              <p
-                aria-disabled="true"
-                className="mt-7 w-full rounded-[8px] border border-dashed border-line py-4 text-[length:calc(14.5px*var(--fs))] tracking-[-0.01em] text-faint"
-              >
-                {snapAlbum.buttonLabel}
-              </p>
-              <p className="mt-3 text-[length:calc(12.5px*var(--fs))] tracking-[-0.01em] text-accent">
-                {snapAlbum.pendingLabel}
-              </p>
-            </>
-          )}
+        <div className="mt-5 text-[length:calc(14.5px*var(--fs))] leading-[1.85] tracking-[-0.01em] text-muted">
+          {snapAlbum.body.map((line, i) => (
+            <p key={i}>
+              <RichText text={line} />
+            </p>
+          ))}
         </div>
-      </Reveal>
+
+        {empty ? (
+          <p className="mt-8 rounded-[8px] border border-dashed border-line py-5 text-[length:calc(14px*var(--fs))] tracking-[-0.01em] text-accent">
+            {snapAlbum.pendingLabel}
+          </p>
+        ) : (
+          <p className="mt-5 text-[length:calc(13px*var(--fs))] tracking-[-0.01em] text-accent">
+            사진 {photos.length}장 · 누르면 크게 볼 수 있어요
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={toInvitation}
+          className="tap mx-auto mt-2 gap-1 px-4 text-[length:calc(13px*var(--fs))] text-faint underline decoration-line underline-offset-4"
+        >
+          청첩장 보기
+          <ChevronDown size={14} strokeWidth={1.6} aria-hidden="true" />
+        </button>
+      </div>
+
+      {!empty && (
+        <div className="mt-5 flex items-start gap-1.5 px-1.5">
+          {columns.map((col, c) => (
+            <ul key={c} className="flex min-w-0 flex-1 flex-col gap-1.5">
+              {col.items.map((i) => {
+                const p = photos[i];
+                return (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenIndex(i)}
+                      aria-label={`${images[i].alt} 크게 보기`}
+                      className="block w-full overflow-hidden rounded-[4px]"
+                      style={{ aspectRatio: `${p.w} / ${p.h}`, backgroundColor: p.color }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- 이미 알맞은 크기로 만들어 둔 사진 */}
+                      <img
+                        src={`/images/album/${p.name}-s.webp`}
+                        alt=""
+                        width={p.w}
+                        height={p.h}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
+        </div>
+      )}
+
+      {snapAlbum.url && (
+        <div className="edge mt-9 text-center">
+          <a
+            href={snapAlbum.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-outline gap-2 active:bg-paper-deep"
+          >
+            <FolderDown size={17} strokeWidth={1.6} aria-hidden="true" />
+            {snapAlbum.buttonLabel}
+          </a>
+          <p className="mt-3 text-[length:calc(12.5px*var(--fs))] tracking-[-0.01em] text-faint">{snapAlbum.note}</p>
+        </div>
+      )}
+
+      {openIndex !== null && (
+        <GalleryViewer images={images} startIndex={openIndex} onClose={() => setOpenIndex(null)} />
+      )}
     </section>
   );
 }

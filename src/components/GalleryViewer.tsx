@@ -8,7 +8,7 @@ import {
   type PanInfo,
 } from "framer-motion";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -61,6 +61,13 @@ export function GalleryViewer({ images, startIndex, onClose }: Props) {
   );
 
   useEffect(() => setMounted(true), []);
+
+  // 옆 사진을 미리 받아 두어 넘길 때 빈 화면이 보이지 않게 한다.
+  useEffect(() => {
+    for (const near of [images[index + 1], images[index - 1]]) {
+      if (near?.original) new window.Image().src = near.src;
+    }
+  }, [images, index]);
 
   // 사진을 넘기면 확대 상태를 초기화한다.
   useEffect(() => resetZoom(), [index, resetZoom]);
@@ -197,9 +204,22 @@ export function GalleryViewer({ images, startIndex, onClose }: Props) {
     >
       {/* 상단 — 닫기 */}
       <div
-        className="relative z-10 flex items-center justify-end px-2"
+        className="relative z-10 flex items-center justify-between px-2"
         style={{ paddingTop: "max(env(safe-area-inset-top), 8px)" }}
       >
+        {image.downloadUrl ? (
+          <a
+            href={image.downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tap gap-1.5 px-3 text-[length:calc(13px*var(--fs))] text-white/80 active:text-white"
+          >
+            <Download size={16} strokeWidth={1.5} aria-hidden="true" />
+            원본 저장
+          </a>
+        ) : (
+          <span />
+        )}
         <button
           ref={closeRef}
           type="button"
@@ -250,8 +270,8 @@ export function GalleryViewer({ images, startIndex, onClose }: Props) {
                 ref={imgRef}
                 src={image.src}
                 alt={image.alt}
-                width={1200}
-                height={1600}
+                width={image.width ?? 1200}
+                height={image.height ?? 1600}
                 sizes="100vw"
                 priority
                 // 원본 그대로 보여줄 사진은 다시 압축하지 않는다.

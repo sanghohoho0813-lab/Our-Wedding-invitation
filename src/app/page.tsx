@@ -18,12 +18,18 @@ import { SnapAlbum } from "@/components/SnapAlbum";
 import { Timeline } from "@/components/Timeline";
 import { TogetherTime } from "@/components/TogetherTime";
 import { WeddingInfo } from "@/components/WeddingInfo";
+import { INVITATION_ID } from "@/lib/scroll";
 
 export default function Page() {
   return (
     <main>
       <ScrollReset />
-      <Hero />
+      {/* 예식이 끝난 뒤 — 사진첩과 하객이 올린 사진이 맨 위, 그 아래로 청첩장이 그대로 이어진다 */}
+      <SnapAlbum />
+      <GuestSnap />
+      <div id={INVITATION_ID}>
+        <Hero />
+      </div>
       <Invitation />
       <QuoteBlock />
       <Couple />
@@ -33,8 +39,6 @@ export default function Page() {
       <Gallery />
       <Timeline />
       <Letters />
-      <SnapAlbum />
-      <GuestSnap />
       <InfoTabs />
       <Location />
       <Cheers />

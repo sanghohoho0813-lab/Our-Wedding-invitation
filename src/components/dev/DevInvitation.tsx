@@ -14,6 +14,7 @@ import { RichText } from "@/components/RichText";
 import { GalleryViewer } from "@/components/GalleryViewer";
 import { GuestSnap } from "@/components/GuestSnap";
 import { useToast } from "@/components/Toast";
+import albumPhotos from "@/config/album.json";
 import { blurBackground } from "@/config/blur";
 import { wedding, type Account, type GalleryImage, type InfoTab, type InterviewItem } from "@/config/wedding";
 import { copyText } from "@/lib/clipboard";
@@ -727,31 +728,18 @@ export function DevInvitation() {
           </Cmd>
         </Section>
 
-        {/* 그날의 사진 — 예식 스냅 원본 (구글 드라이브) */}
+        {/* 그날의 사진 — 사진첩은 기본 버전 맨 위에 있다 */}
         {wedding.snapAlbum.enabled && (
           <Section>
-            <Cmd command="open ./wedding-snaps">
+            <Cmd command="ls ./wedding-photos | wc -l">
               <div className={T.base}>
-                {wedding.snapAlbum.body.map((line, i) =>
-                  line === "" ? (
-                    <div key={i} className="h-3" aria-hidden="true" />
-                  ) : (
-                    <p key={i}>
-                      <RichText text={line} keepMarks markClassName="text-dev-faint" strongClassName="font-bold text-dev-yellow" />
-                    </p>
-                  ),
-                )}
-              </div>
-              <div className={`mt-4 ${T.small}`}>
-                {wedding.snapAlbum.url ? (
-                  <a
-                    href={wedding.snapAlbum.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block rounded-[4px] border border-dev-line px-3 py-2.5 text-dev-green"
-                  >
-                    [ {wedding.snapAlbum.buttonLabel} ]  <span className="text-dev-faint"># Google Drive</span>
-                  </a>
+                {albumPhotos.length > 0 ? (
+                  <>
+                    <p>{albumPhotos.length}</p>
+                    <Link href="/" className="mt-2 inline-block text-dev-cyan underline underline-offset-4">
+                      → {wedding.snapAlbum.heading} 보러 가기
+                    </Link>
+                  </>
                 ) : (
                   <p className="text-dev-yellow"># {wedding.snapAlbum.pendingLabel}</p>
                 )}

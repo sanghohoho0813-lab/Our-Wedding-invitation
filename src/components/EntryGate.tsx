@@ -47,7 +47,7 @@ export function EntryGate() {
         setOpen(false);
         // 바로가기 창을 띄운 채 네이버 지도로 갔다가 뒤로 돌아오면서 페이지가 새로 열린 경우
         // (카카오톡 안 브라우저 등) — 그 창을 다시 띄워 "보던 화면" 으로 돌려놓는다.
-        if (window.history.state?.shortcutSheet) setSheet(true);
+        if (wedding.shortcuts.enabled && window.history.state?.shortcutSheet) setSheet(true);
       }
     } catch {
       // 프라이빗 모드 등에서 저장소를 못 쓰면 그냥 입장 화면을 보여준다.
@@ -148,11 +148,11 @@ export function EntryGate() {
               />
 
               <p className="mt-6 text-[length:calc(14.5px*var(--fs))] leading-relaxed tracking-[0.01em] text-white/90">
-                {formatDotted(date)} {weekdayKo(date)}{" "}
-                {wedding.wedding.timeLabel}
+                {formatDotted(date)} {weekdayKo(date)}
+                {!entry.thanks && ` ${wedding.wedding.timeLabel}`}
               </p>
               <p className="mt-1.5 text-[length:calc(13.5px*var(--fs))] leading-relaxed tracking-[-0.01em] text-white/75">
-                {venueLine()}
+                {entry.thanks || venueLine()}
               </p>
 
               <button
