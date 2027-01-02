@@ -20,8 +20,8 @@ const toInvitation = () => bringIntoView(document.getElementById(INVITATION_ID))
  * 그날의 사진 — 예식이 끝난 뒤 청첩장 맨 위에 놓이는 사진첩.
  *
  * 사진은 scripts/build-album.mjs 가 구글 드라이브 폴더에서 가져와 만든다. (config/album.json)
- * 비율을 자르지 않고 두 줄로 쌓는다 — 단체 사진의 가장자리 얼굴이 잘리지 않게.
- * 크기를 미리 알고 있어 사진이 늦게 떠도 화면이 밀리지 않고, 보이는 곳의 사진만 내려받는다.
+ * 네 칸 격자에 번호를 붙여 한눈에 훑고, 누르면 자르지 않은 사진을 크게 보며 넘긴다.
+ * 칸 크기가 정해져 있어 사진이 늦게 떠도 화면이 밀리지 않고, 보이는 곳의 사진만 내려받는다.
  */
 export function SnapAlbum() {
   const { snapAlbum } = wedding;
@@ -39,20 +39,6 @@ export function SnapAlbum() {
       })),
     [],
   );
-
-  // 더 짧은 줄에 다음 사진을 놓는다.
-  const columns = useMemo(() => {
-    const cols = [
-      { height: 0, items: [] as number[] },
-      { height: 0, items: [] as number[] },
-    ];
-    photos.forEach((p, i) => {
-      const col = cols[0].height <= cols[1].height ? cols[0] : cols[1];
-      col.items.push(i);
-      col.height += p.h / p.w;
-    });
-    return cols;
-  }, []);
 
   if (!snapAlbum.enabled) return null;
 
@@ -81,9 +67,20 @@ export function SnapAlbum() {
             {snapAlbum.pendingLabel}
           </p>
         ) : (
-          <p className="mt-5 text-[length:calc(13px*var(--fs))] tracking-[-0.01em] text-accent">
-            사진 {photos.length}장 · 누르면 크게 볼 수 있어요
-          </p>
+          <>
+            {snapAlbum.request.length > 0 && (
+              <div className="mt-6 rounded-[8px] border border-line px-4 py-4 text-[length:calc(13.5px*var(--fs))] leading-[1.8] tracking-[-0.01em] text-muted">
+                {snapAlbum.request.map((line, i) => (
+                  <p key={i}>
+                    <RichText text={line} />
+                  </p>
+                ))}
+              </div>
+            )}
+            <p className="mt-5 text-[length:calc(13px*var(--fs))] tracking-[-0.01em] text-accent">
+              사진 {photos.length}장 · 누르면 크게 볼 수 있어요
+            </p>
+          </>
         )}
 
         <button
@@ -97,37 +94,36 @@ export function SnapAlbum() {
       </div>
 
       {!empty && (
-        <div className="mt-5 flex items-start gap-1.5 px-1.5">
-          {columns.map((col, c) => (
-            <ul key={c} className="flex min-w-0 flex-1 flex-col gap-1.5">
-              {col.items.map((i) => {
-                const p = photos[i];
-                return (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenIndex(i)}
-                      aria-label={`${images[i].alt} 크게 보기`}
-                      className="block w-full overflow-hidden rounded-[4px]"
-                      style={{ aspectRatio: `${p.w} / ${p.h}`, backgroundColor: p.color }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- 이미 알맞은 크기로 만들어 둔 사진 */}
-                      <img
-                        src={`/images/album/${p.name}-s.webp`}
-                        alt=""
-                        width={p.w}
-                        height={p.h}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+        <ul className="mt-5 grid grid-cols-4 gap-[3px] px-[3px]">
+          {photos.map((p, i) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                onClick={() => setOpenIndex(i)}
+                aria-label={`${images[i].alt} 크게 보기`}
+                className="relative block aspect-square w-full overflow-hidden rounded-[3px]"
+                style={{ backgroundColor: p.color }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- 이미 알맞은 크기로 만들어 둔 사진 */}
+                <img
+                  src={`/images/album/${p.name}-s.webp`}
+                  alt=""
+                  width={400}
+                  height={400}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 min-w-[18px] rounded-br-[5px] bg-black/50 px-1 text-center text-[10px] leading-[16px] tabular-nums text-white"
+                >
+                  {i + 1}
+                </span>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {snapAlbum.url && (

@@ -539,6 +539,13 @@ export const wedding = {
     enabled: true,
     heading: "그날의 사진",
     body: ["함께해 주셔서 고맙습니다.", "예식 날의 순간들을 이곳에 모았어요."],
+    /** "누르면 크게 볼 수 있어요" 바로 위 안내. 필요 없으면 [] */
+    request: [
+      "**신부 대기실**에서 찍은 사진의 원본을",
+      "받기 희망하시는 분들은",
+      "**지훈이한테 개인톡** 주세요.",
+      "모두 보내드릴게요!",
+    ],
     /** 구글 드라이브 폴더 공유 링크 — 넣으면 사진첩 끝에 "원본 모두 보기" 버튼이 생긴다 */
     url: "https://drive.google.com/drive/folders/17Z_eQTRsEfpsXfqERMM-fffOlOIRFykZ",
     buttonLabel: "구글 드라이브에서 원본 모두 보기",
