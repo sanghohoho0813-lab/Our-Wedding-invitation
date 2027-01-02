@@ -540,7 +540,7 @@ export const wedding = {
     heading: "그날의 사진",
     body: ["함께해 주셔서 고맙습니다.", "예식 날의 순간들을 이곳에 모았어요."],
     /** 구글 드라이브 폴더 공유 링크 — 넣으면 사진첩 끝에 "원본 모두 보기" 버튼이 생긴다 */
-    url: "",
+    url: "https://drive.google.com/drive/folders/17Z_eQTRsEfpsXfqERMM-fffOlOIRFykZ",
     buttonLabel: "구글 드라이브에서 원본 모두 보기",
     note: "원본 그대로 내려받으실 수 있어요",
     /** 사진이 아직 한 장도 없을 때 */

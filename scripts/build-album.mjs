@@ -4,7 +4,7 @@
  *   node scripts/build-album.mjs "https://drive.google.com/drive/folders/…"
  *
  *  - 폴더는 "링크가 있는 모든 사용자 · 뷰어" 로 열려 있어야 한다. (하위 폴더도 함께 읽는다)
- *  - 사진마다 목록용(480px) · 크게 보기용(1800px) WebP 를 만들어 public/images/album 에 둔다.
+ *  - 사진마다 목록용(480px) · 크게 보기용(1800px, 가로 사진은 2800px) WebP 를 만들어 public/images/album 에 둔다.
  *    드라이브에서 직접 불러오면 사람이 몰릴 때 막히므로 화면에 보이는 사진은 사이트에 둔다.
  *  - 원본은 드라이브에 그대로 있고, "원본 저장" 버튼이 그 파일을 내려받게 한다.
  *  - 위치 정보 같은 촬영 정보(EXIF)는 웹용 사진에 남기지 않는다.
@@ -25,6 +25,8 @@ const OUT = path.join(process.cwd(), "public", "images", "album");
 const DATA = path.join(process.cwd(), "src", "config", "album.json");
 const THUMB = 480;
 const LARGE = 1800;
+/** 가로 사진은 대개 단체 사진 — 확대해서 얼굴을 찾을 수 있게 더 크게 남긴다 */
+const LARGE_WIDE = 2800;
 
 const folderId = (process.argv[2] ?? "").match(/folders\/([\w-]+)/)?.[1] ?? process.argv[2];
 if (!folderId) {
@@ -74,7 +76,8 @@ async function build({ id, title }) {
   const file = path.join(work, name);
   try {
     await curl("-o", file, `https://drive.google.com/uc?export=download&id=${id}`);
-    const taken = takenAt((await sharp(file).metadata()).exif);
+    const meta = await sharp(file).metadata();
+    const taken = takenAt(meta.exif);
     let source = file;
     try {
       await sharp(file).resize(8, 8).toBuffer();
@@ -83,9 +86,10 @@ async function build({ id, title }) {
       source = `${file}.preview`;
       await curl("-o", source, `https://drive.google.com/thumbnail?id=${id}&sz=w2400`);
     }
+    const longest = meta.autoOrient.width > meta.autoOrient.height ? LARGE_WIDE : LARGE;
     const large = await sharp(source)
       .rotate()
-      .resize(LARGE, LARGE, { fit: "inside", withoutEnlargement: true })
+      .resize(longest, longest, { fit: "inside", withoutEnlargement: true })
       .webp({ quality: 82 })
       .toFile(path.join(OUT, `${name}-l.webp`));
     await sharp(source).rotate().resize({ width: THUMB, withoutEnlargement: true }).webp({ quality: 74 }).toFile(path.join(OUT, `${name}-s.webp`));
